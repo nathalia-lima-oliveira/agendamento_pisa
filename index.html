@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agendamento PISA</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fb;
+      margin: 0;
+      padding: 36px;
+      color: #222;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.08);
+    }
+
+    h1, h2, h3 {
+      color: #1f3b64;
+    }
+
+    h1 {
+      margin-top: 0;
+      margin-bottom: 8px;
+      font-size: 28px;
+    }
+
+    .subtitulo {
+      color: #444;
+      font-size: 16px;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    label {
+      font-weight: bold;
+      margin-top: 18px;
+      display: block;
+    }
+
+    select, input, button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 8px;
+      font-size: 15px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button {
+      margin-top: 26px;
+      background: #1f3b64;
+      color: white;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    button:disabled {
+      background: #999;
+      cursor: not-allowed;
+    }
+
+    .bloco {
+      margin-top: 28px;
+      padding: 18px;
+      border: 1px solid #d6deeb;
+      border-radius: 12px;
+      background: #fbfcff;
+    }
+
+    .linha-sala {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 12px;
+      align-items: end;
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sala-nome {
+      font-weight: bold;
+      color: #1f3b64;
+      padding-bottom: 12px;
+    }
+
+    .aviso {
+      margin-top: 16px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #eef4ff;
+      display: none;
+    }
+
+    .erro {
+      background: #ffecec;
+      color: #8a0000;
+    }
+
+    .ok {
+      background: #eaf8ea;
+      color: #1b6b1b;
+    }
+
+    .info {
+      background: #eef4ff;
+      color: #1f3b64;
+    }
+
+    .resumo {
+      margin-top: 20px;
+      display: none;
+    }
+
+    .resumo-card {
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border-left: 4px solid #1f3b64;
+    }
+
+    .pequeno {
+      font-size: 13px;
+      color: #666;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 16px;
+      }
+
+      .linha-sala {
+        grid-template-columns: 1fr;
+      }
+
+      .sala-nome {
+        padding-bottom: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <h1>Agendamento da Aplicação PISA</h1>
+
+  <div class="subtitulo">
+    Selecione a unidade, o dia da aplicação e informe os horários de cada sala.
+    A aplicação em cada sala deve durar exatamente 3 horas. O agendamento do aplicador será realizado para o dia anterior
+    e a repescagem ocorrerá no dia seguinte à aplicação.
+  </div>
+
+  <label for="unidade">Unidade</label>
+  <select id="unidade">
+    <option value="">Carregando unidades...</option>
+  </select>
+
+  <label for="dataAplicacao">Dia da aplicação</label>
+  <select id="dataAplicacao" disabled>
+    <option value="">Selecione primeiro a unidade</option>
+  </select>
+
+  <div id="blocoSalas" class="bloco" style="display:none;">
+    <h2>Horários da aplicação por sala</h2>
+    <div class="pequeno">
+      Informe início e fim para cada sala. O período precisa ter exatamente 3 horas.
+    </div>
+    <div id="listaSalas"></div>
+  </div>
+
+  <div id="blocoAplicador" class="bloco" style="display:none;">
+    <h2>Agendamento do aplicador</h2>
+    <div id="textoAplicador" class="pequeno"></div>
+
+    <label for="horarioAplicador">Horário mais adequado para o aplicador estar na escola</label>
+    <input type="time" id="horarioAplicador">
+  </div>
+
+  <div id="blocoRepescagem" class="bloco" style="display:none;">
+    <h2>Repescagem</h2>
+    <div id="textoRepescagem" class="pequeno"></div>
+
+    <label for="inicioRepescagem">Início da repescagem</label>
+    <input type="time" id="inicioRepescagem">
+
+    <label for="fimRepescagem">Fim da repescagem</label>
+    <input type="time" id="fimRepescagem">
+  </div>
+
+  <button id="btnEnviar" onclick="enviar()" disabled>
+    Confirmar agendamento
+  </button>
+
+  <div id="mensagem" class="aviso"></div>
+
+  <div id="resumoUnidade" class="resumo">
+    <h2>Agendamento já registrado para esta unidade</h2>
+    <div id="resumoConteudo"></div>
+  </div>
+
+</div>
+
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzUS4f6th7AL34LnS1virsjYrXCyiOyODYvnTwxSlKK1N6XUk5tJOud-STewsLtSRDY/exec";
+
+let dados = {
+  unidades: [],
+  salas: [],
+  datas: [],
+  respondidas: [],
+  agendamentos_unidade: [],
+  agendamentos_salas: []
+};
+
+function normalizar(texto) {
+  return String(texto || "").trim();
+}
+
+function minutos(horario) {
+  const partes = String(horario || "").split(":");
+  if (partes.length !== 2) return null;
+
+  const h = Number(partes[0]);
+  const m = Number(partes[1]);
+
+  if (Number.isNaN(h) || Number.isNaN(m)) return null;
+
+  return h * 60 + m;
+}
+
+function duracaoTresHoras(inicio, fim) {
+  const ini = minutos(inicio);
+  const fi = minutos(fim);
+
+  if (ini === null || fi === null) return false;
+
+  return (fi - ini) === 180;
+}
+
+function mostrarMensagem(texto, tipo = "") {
+  const msg = document.getElementById("mensagem");
+  msg.textContent = texto;
+  msg.className = "aviso " + tipo;
+  msg.style.display = "block";
+}
+
+function limparMensagem() {
+  const msg = document.getElementById("mensagem");
+  msg.style.display = "none";
+}
+
+async function carregar() {
+  try {
+    const res = await fetch(API);
+    dados = await res.json();
+
+    const selectUnidade = document.getElementById("unidade");
+    selectUnidade.innerHTML = '<option value="">Selecione a unidade</option>';
+
+    dados.unidades.forEach(u => {
+      const opt = document.createElement("option");
+      opt.value = u;
+      opt.textContent = u;
+      selectUnidade.appendChild(opt);
+    });
+
+    document.getElementById("dataAplicacao").disabled = true;
+    document.getElementById("dataAplicacao").innerHTML = '<option value="">Selecione primeiro a unidade</option>';
+
+  } catch (erro) {
+    mostrarMensagem("Erro ao carregar os dados. Confira o link do Apps Script.", "erro");
+  }
+}
+
+function atualizarUnidade() {
+  limparMensagem();
+  limparFormularioAbaixoDaUnidade();
+
+  const unidade = document.getElementById("unidade").value;
+
+  if (!unidade) {
+    return;
+  }
+
+  mostrarResumoUnidade(unidade);
+
+  if (dados.respondidas.includes(unidade)) {
+    mostrarMensagem("Esta unidade já realizou o agendamento. O registro está exibido abaixo.", "info");
+    document.getElementById("dataAplicacao").disabled = true;
+    return;
+  }
+
+  const selectData = document.getElementById("dataAplicacao");
+  selectData.disabled = false;
+  selectData.innerHTML = '<option value="">Selecione o dia da aplicação</option>';
+
+  dados.datas.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = d.data_aplicacao;
+    opt.textContent = `${d.data_aplicacao} - ${d.dia_aplicacao}`;
+    selectData.appendChild(opt);
+  });
+}
+
+function limparFormularioAbaixoDaUnidade() {
+  document.getElementById("dataAplicacao").innerHTML = '<option value="">Selecione primeiro a unidade</option>';
+  document.getElementById("dataAplicacao").disabled = true;
+
+  document.getElementById("blocoSalas").style.display = "none";
+  document.getElementById("listaSalas").innerHTML = "";
+
+  document.getElementById("blocoAplicador").style.display = "none";
+  document.getElementById("horarioAplicador").value = "";
+
+  document.getElementById("blocoRepescagem").style.display = "none";
+  document.getElementById("inicioRepescagem").value = "";
+  document.getElementById("fimRepescagem").value = "";
+
+  document.getElementById("btnEnviar").disabled = true;
+}
+
+function atualizarData() {
+  limparMensagem();
+
+  const unidade = document.getElementById("unidade").value;
+  const dataAplicacao = document.getElementById("dataAplicacao").value;
+
+  if (!unidade || !dataAplicacao) {
+    document.getElementById("blocoSalas").style.display = "none";
+    document.getElementById("blocoAplicador").style.display = "none";
+    document.getElementById("blocoRepescagem").style.display = "none";
+    document.getElementById("btnEnviar").disabled = true;
+    return;
+  }
+
+  const dataObj = dados.datas.find(d => d.data_aplicacao === dataAplicacao);
+
+  const salasUnidade = dados.salas
+    .filter(s => s.unidade === unidade)
+    .map(s => s.sala)
+    .sort();
+
+  const lista = document.getElementById("listaSalas");
+  lista.innerHTML = "";
+
+  salasUnidade.forEach(sala => {
+    const div = document.createElement("div");
+    div.className = "linha-sala";
+    div.innerHTML = `
+      <div class="sala-nome">${sala}</div>
+      <div>
+        <label>Início</label>
+        <input type="time" class="inicioSala" data-sala="${sala}">
+      </div>
+      <div>
+        <label>Fim</label>
+        <input type="time" class="fimSala" data-sala="${sala}">
+      </div>
+    `;
+    lista.appendChild(div);
+  });
+
+  document.getElementById("blocoSalas").style.display = "block";
+
+  document.getElementById("textoAplicador").textContent =
+    `O aplicador deverá ser agendado para ${dataObj.data_aplicador} - ${dataObj.dia_aplicador}, dia anterior à aplicação.`;
+
+  document.getElementById("textoRepescagem").textContent =
+    `A repescagem ocorrerá em ${dataObj.data_repescagem} - ${dataObj.dia_repescagem}, dia seguinte à aplicação.`;
+
+  document.getElementById("blocoAplicador").style.display = "block";
+  document.getElementById("blocoRepescagem").style.display = "block";
+
+  document.querySelectorAll("input").forEach(input => {
+    input.addEventListener("input", validarFormulario);
+  });
+
+  validarFormulario();
+}
+
+function obterSalasPreenchidas() {
+  const linhas = document.querySelectorAll(".linha-sala");
+  let salas = [];
+
+  linhas.forEach(linha => {
+    const inicio = linha.querySelector(".inicioSala").value;
+    const fim = linha.querySelector(".fimSala").value;
+    const sala = linha.querySelector(".inicioSala").dataset.sala;
+
+    salas.push({
+      sala,
+      inicio,
+      fim
+    });
+  });
+
+  return salas;
+}
+
+function validarFormulario() {
+  const unidade = document.getElementById("unidade").value;
+  const dataAplicacao = document.getElementById("dataAplicacao").value;
+  const horarioAplicador = document.getElementById("horarioAplicador").value;
+  const inicioRep = document.getElementById("inicioRepescagem").value;
+  const fimRep = document.getElementById("fimRepescagem").value;
+
+  if (!unidade || !dataAplicacao || !horarioAplicador || !inicioRep || !fimRep) {
+    document.getElementById("btnEnviar").disabled = true;
+    return;
+  }
+
+  if (!duracaoTresHoras(inicioRep, fimRep)) {
+    document.getElementById("btnEnviar").disabled = true;
+    return;
+  }
+
+  const salas = obterSalasPreenchidas();
+
+  for (const s of salas) {
+    if (!s.inicio || !s.fim || !duracaoTresHoras(s.inicio, s.fim)) {
+      document.getElementById("btnEnviar").disabled = true;
+      return;
+    }
+  }
+
+  document.getElementById("btnEnviar").disabled = false;
+}
+
+function mostrarResumoUnidade(unidade) {
+  const bloco = document.getElementById("resumoUnidade");
+  const conteudo = document.getElementById("resumoConteudo");
+
+  const ag = dados.agendamentos_unidade.find(a => a.unidade === unidade);
+
+  if (!ag) {
+    bloco.style.display = "none";
+    conteudo.innerHTML = "";
+    return;
+  }
+
+  const salas = dados.agendamentos_salas
+    .filter(s => s.unidade === unidade)
+    .sort((a, b) => a.sala.localeCompare(b.sala));
+
+  const salasHtml = salas.map(s => `
+    <div class="resumo-card">
+      <strong>${s.sala}</strong><br>
+      Aplicação: ${s.data_aplicacao} - ${s.dia_aplicacao}<br>
+      Horário: ${s.inicio_aplicacao} às ${s.fim_aplicacao}
+    </div>
+  `).join("");
+
+  conteudo.innerHTML = `
+    <div class="resumo-card">
+      <strong>Dia da aplicação:</strong> ${ag.data_aplicacao} - ${ag.dia_aplicacao}<br>
+      <strong>Aplicador:</strong> ${ag.data_aplicador} - ${ag.dia_aplicador}, às ${ag.horario_aplicador}<br>
+      <strong>Repescagem:</strong> ${ag.data_repescagem} - ${ag.dia_repescagem}, das ${ag.inicio_repescagem} às ${ag.fim_repescagem}
+    </div>
+    <h3>Salas</h3>
+    ${salasHtml}
+  `;
+
+  bloco.style.display = "block";
+}
+
+async function enviar() {
+  limparMensagem();
+
+  const unidade = document.getElementById("unidade").value;
+  const dataAplicacao = document.getElementById("dataAplicacao").value;
+  const horarioAplicador = document.getElementById("horarioAplicador").value;
+  const inicioRep = document.getElementById("inicioRepescagem").value;
+  const fimRep = document.getElementById("fimRepescagem").value;
+  const salas = obterSalasPreenchidas();
+
+  if (!duracaoTresHoras(inicioRep, fimRep)) {
+    mostrarMensagem("O período da repescagem precisa ter exatamente 3 horas.", "erro");
+    return;
+  }
+
+  for (const s of salas) {
+    if (!duracaoTresHoras(s.inicio, s.fim)) {
+      mostrarMensagem(`A sala ${s.sala} precisa ter exatamente 3 horas de aplicação.`, "erro");
+      return;
+    }
+  }
+
+  const btn = document.getElementById("btnEnviar");
+  btn.disabled = true;
+  btn.textContent = "Enviando...";
+
+  try {
+    const url = API
+      + "?acao=salvar"
+      + "&unidade=" + encodeURIComponent(unidade)
+      + "&data_aplicacao=" + encodeURIComponent(dataAplicacao)
+      + "&horario_aplicador=" + encodeURIComponent(horarioAplicador)
+      + "&inicio_repescagem=" + encodeURIComponent(inicioRep)
+      + "&fim_repescagem=" + encodeURIComponent(fimRep)
+      + "&salas=" + encodeURIComponent(JSON.stringify(salas));
+
+    const res = await fetch(url);
+    const txt = await res.text();
+
+    if (txt === "OK") {
+      mostrarMensagem("Agendamento realizado com sucesso!", "ok");
+      await carregar();
+      document.getElementById("unidade").value = unidade;
+      atualizarUnidade();
+    } else if (txt === "UNIDADE_JA_RESPONDEU") {
+      mostrarMensagem("Esta unidade já realizou o agendamento.", "erro");
+      await carregar();
+      document.getElementById("unidade").value = unidade;
+      atualizarUnidade();
+    } else if (txt === "SALA_DURACAO_INVALIDA") {
+      mostrarMensagem("Uma ou mais salas não estão com duração exata de 3 horas.", "erro");
+      btn.disabled = false;
+    } else if (txt === "REPESCAGEM_DURACAO_INVALIDA") {
+      mostrarMensagem("A repescagem precisa ter duração exata de 3 horas.", "erro");
+      btn.disabled = false;
+    } else if (txt === "FALTAM_SALAS") {
+      mostrarMensagem("Preencha os horários de todas as salas da unidade.", "erro");
+      btn.disabled = false;
+    } else {
+      mostrarMensagem("Não foi possível registrar. Código: " + txt, "erro");
+      btn.disabled = false;
+    }
+
+  } catch (erro) {
+    mostrarMensagem("Erro ao enviar. Verifique sua conexão ou o Apps Script.", "erro");
+    btn.disabled = false;
+  }
+
+  btn.textContent = "Confirmar agendamento";
+}
+
+document.getElementById("unidade").addEventListener("change", atualizarUnidade);
+document.getElementById("dataAplicacao").addEventListener("change", atualizarData);
+document.getElementById("horarioAplicador").addEventListener("input", validarFormulario);
+document.getElementById("inicioRepescagem").addEventListener("input", validarFormulario);
+document.getElementById("fimRepescagem").addEventListener("input", validarFormulario);
+
+carregar();
+</script>
+
+</body>
+</html>
