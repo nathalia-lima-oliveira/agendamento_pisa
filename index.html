@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agendamento PISA</title>
+  <title>Agendamento da Aplicação PISA</title>
 
   <style>
     body {
       font-family: Arial, sans-serif;
       background: #f5f7fb;
       margin: 0;
-      padding: 36px;
+      padding: 40px;
       color: #222;
     }
 
@@ -18,25 +18,28 @@
       max-width: 900px;
       margin: auto;
       background: white;
-      padding: 30px;
-      border-radius: 16px;
+      padding: 32px;
+      border-radius: 14px;
       box-shadow: 0 4px 18px rgba(0,0,0,0.08);
-    }
-
-    h1, h2, h3 {
-      color: #1f3b64;
     }
 
     h1 {
       margin-top: 0;
-      margin-bottom: 8px;
-      font-size: 28px;
+      color: #1f3b64;
+      font-size: 30px;
     }
 
-    .subtitulo {
+    h2 {
+      color: #1f3b64;
+      font-size: 22px;
+      margin-top: 32px;
+      border-top: 1px solid #ddd;
+      padding-top: 22px;
+    }
+
+    p {
       color: #444;
       font-size: 16px;
-      margin-bottom: 24px;
       line-height: 1.4;
     }
 
@@ -57,7 +60,7 @@
     }
 
     button {
-      margin-top: 26px;
+      margin-top: 28px;
       background: #1f3b64;
       color: white;
       border: none;
@@ -71,34 +74,9 @@
       cursor: not-allowed;
     }
 
-    .bloco {
-      margin-top: 28px;
-      padding: 18px;
-      border: 1px solid #d6deeb;
-      border-radius: 12px;
-      background: #fbfcff;
-    }
-
-    .linha-sala {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
-      gap: 12px;
-      align-items: end;
-      padding: 12px;
-      background: #f1f5f9;
-      border-radius: 10px;
-      margin-bottom: 10px;
-    }
-
-    .sala-nome {
-      font-weight: bold;
-      color: #1f3b64;
-      padding-bottom: 12px;
-    }
-
     .aviso {
-      margin-top: 16px;
-      padding: 12px;
+      margin-top: 18px;
+      padding: 14px;
       border-radius: 8px;
       background: #eef4ff;
       display: none;
@@ -114,41 +92,45 @@
       color: #1b6b1b;
     }
 
-    .info {
-      background: #eef4ff;
-      color: #1f3b64;
+    .bloco {
+      margin-top: 22px;
+      padding: 16px;
+      background: #f8fafc;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
     }
 
-    .resumo {
-      margin-top: 20px;
-      display: none;
-    }
-
-    .resumo-card {
-      padding: 12px;
+    .sala-card {
+      margin-top: 14px;
+      padding: 14px;
       background: #f1f5f9;
       border-radius: 10px;
-      margin-bottom: 8px;
       border-left: 4px solid #1f3b64;
     }
 
-    .pequeno {
-      font-size: 13px;
-      color: #666;
-      margin-top: 6px;
+    .linha-horarios {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .data-info {
+      margin-top: 8px;
+      padding: 12px;
+      background: #eef4ff;
+      border-radius: 8px;
+      color: #1f3b64;
+      font-weight: bold;
+      display: none;
     }
 
     @media (max-width: 700px) {
       body {
-        padding: 16px;
+        padding: 20px;
       }
 
-      .linha-sala {
+      .linha-horarios {
         grid-template-columns: 1fr;
-      }
-
-      .sala-nome {
-        padding-bottom: 0;
       }
     }
   </style>
@@ -160,47 +142,69 @@
 
   <h1>Agendamento da Aplicação PISA</h1>
 
-  <div class="subtitulo">
+  <p>
     Selecione a unidade, o dia da aplicação e informe os horários de cada sala.
-    A aplicação em cada sala deve durar exatamente 3 horas. O agendamento do aplicador será realizado para o dia anterior
-    e a repescagem ocorrerá no dia seguinte à aplicação.
-  </div>
+    A aplicação em cada sala deve durar exatamente <strong>3 horas</strong>.
+    Também informe o horário mais adequado para o aplicador estar na escola no dia anterior à aplicação
+    e selecione o dia e horário da repescagem.
+  </p>
 
   <label for="unidade">Unidade</label>
   <select id="unidade">
     <option value="">Carregando unidades...</option>
   </select>
 
-  <label for="dataAplicacao">Dia da aplicação</label>
-  <select id="dataAplicacao" disabled>
+  <label for="diaAplicacao">Dia da aplicação</label>
+  <select id="diaAplicacao" disabled>
     <option value="">Selecione primeiro a unidade</option>
   </select>
 
-  <div id="blocoSalas" class="bloco" style="display:none;">
-    <h2>Horários da aplicação por sala</h2>
-    <div class="pequeno">
-      Informe início e fim para cada sala. O período precisa ter exatamente 3 horas.
-    </div>
-    <div id="listaSalas"></div>
-  </div>
-
   <div id="blocoAplicador" class="bloco" style="display:none;">
     <h2>Agendamento do aplicador</h2>
-    <div id="textoAplicador" class="pequeno"></div>
+
+    <p>
+      O aplicador deverá estar na escola no dia anterior à aplicação.
+    </p>
+
+    <div id="dataAplicadorInfo" class="data-info"></div>
 
     <label for="horarioAplicador">Horário mais adequado para o aplicador estar na escola</label>
     <input type="time" id="horarioAplicador">
   </div>
 
+  <div id="blocoSalas" class="bloco" style="display:none;">
+    <h2>Horários por sala</h2>
+
+    <p>
+      Informe o horário de início e fim da aplicação em cada sala. Cada período deve ter exatamente 3 horas.
+    </p>
+
+    <div id="listaSalas"></div>
+  </div>
+
   <div id="blocoRepescagem" class="bloco" style="display:none;">
     <h2>Repescagem</h2>
-    <div id="textoRepescagem" class="pequeno"></div>
 
-    <label for="inicioRepescagem">Início da repescagem</label>
-    <input type="time" id="inicioRepescagem">
+    <p>
+      Selecione o dia da repescagem e informe o horário de início e fim. A repescagem deve durar exatamente 3 horas.
+    </p>
 
-    <label for="fimRepescagem">Fim da repescagem</label>
-    <input type="time" id="fimRepescagem">
+    <label for="diaRepescagem">Dia da repescagem</label>
+    <select id="diaRepescagem">
+      <option value="">Selecione o dia da repescagem</option>
+    </select>
+
+    <div class="linha-horarios">
+      <div>
+        <label for="inicioRepescagem">Início da repescagem</label>
+        <input type="time" id="inicioRepescagem">
+      </div>
+
+      <div>
+        <label for="fimRepescagem">Fim da repescagem</label>
+        <input type="time" id="fimRepescagem">
+      </div>
+    </div>
   </div>
 
   <button id="btnEnviar" onclick="enviar()" disabled>
@@ -209,48 +213,21 @@
 
   <div id="mensagem" class="aviso"></div>
 
-  <div id="resumoUnidade" class="resumo">
-    <h2>Agendamento já registrado para esta unidade</h2>
-    <div id="resumoConteudo"></div>
-  </div>
-
 </div>
 
 <script>
-const API = "https://script.google.com/macros/s/AKfycbzUS4f6th7AL34LnS1virsjYrXCyiOyODYvnTwxSlKK1N6XUk5tJOud-STewsLtSRDY/exec";
+const API = "https://script.google.com/macros/s/AKfycbwajz8GqKJ__-s3Rn9IiS4e8W3Yk-Ic3oini70pRblDiw5soeHJr62D-fr1GTOgfhE/exec";
 
 let dados = {
   unidades: [],
   salas: [],
-  datas: [],
-  respondidas: [],
-  agendamentos_unidade: [],
-  agendamentos_salas: []
+  diasAplicacao: [],
+  diasRepescagem: [],
+  respondidas: []
 };
 
 function normalizar(texto) {
   return String(texto || "").trim();
-}
-
-function minutos(horario) {
-  const partes = String(horario || "").split(":");
-  if (partes.length !== 2) return null;
-
-  const h = Number(partes[0]);
-  const m = Number(partes[1]);
-
-  if (Number.isNaN(h) || Number.isNaN(m)) return null;
-
-  return h * 60 + m;
-}
-
-function duracaoTresHoras(inicio, fim) {
-  const ini = minutos(inicio);
-  const fi = minutos(fim);
-
-  if (ini === null || fi === null) return false;
-
-  return (fi - ini) === 180;
 }
 
 function mostrarMensagem(texto, tipo = "") {
@@ -265,6 +242,67 @@ function limparMensagem() {
   msg.style.display = "none";
 }
 
+function parseDataBR(dataBR) {
+  const partes = String(dataBR || "").split("/");
+  if (partes.length !== 3) return null;
+
+  const dia = Number(partes[0]);
+  const mes = Number(partes[1]) - 1;
+  const ano = Number(partes[2]);
+
+  return new Date(ano, mes, dia);
+}
+
+function formatarDataBR(data) {
+  const dia = String(data.getDate()).padStart(2, "0");
+  const mes = String(data.getMonth() + 1).padStart(2, "0");
+  const ano = data.getFullYear();
+
+  return `${dia}/${mes}/${ano}`;
+}
+
+function nomeDiaSemana(data) {
+  const nomes = [
+    "Domingo",
+    "Segunda-feira",
+    "Terça-feira",
+    "Quarta-feira",
+    "Quinta-feira",
+    "Sexta-feira",
+    "Sábado"
+  ];
+
+  return nomes[data.getDay()];
+}
+
+function diaAnterior(dataBR) {
+  const data = parseDataBR(dataBR);
+  if (!data) return { data: "", dia: "" };
+
+  data.setDate(data.getDate() - 1);
+
+  return {
+    data: formatarDataBR(data),
+    dia: nomeDiaSemana(data)
+  };
+}
+
+function diferencaMinutos(inicio, fim) {
+  if (!inicio || !fim) return null;
+
+  const [h1, m1] = inicio.split(":").map(Number);
+  const [h2, m2] = fim.split(":").map(Number);
+
+  const minutosInicio = h1 * 60 + m1;
+  const minutosFim = h2 * 60 + m2;
+
+  return minutosFim - minutosInicio;
+}
+
+function duracaoTresHoras(inicio, fim) {
+  return diferencaMinutos(inicio, fim) === 180;
+}
+
 async function carregar() {
   try {
     const res = await fetch(API);
@@ -273,232 +311,221 @@ async function carregar() {
     const selectUnidade = document.getElementById("unidade");
     selectUnidade.innerHTML = '<option value="">Selecione a unidade</option>';
 
-    dados.unidades.forEach(u => {
+    const unidadesDisponiveis = dados.unidades
+      .filter(u => !dados.respondidas.includes(u))
+      .sort();
+
+    unidadesDisponiveis.forEach(u => {
       const opt = document.createElement("option");
       opt.value = u;
       opt.textContent = u;
       selectUnidade.appendChild(opt);
     });
 
-    document.getElementById("dataAplicacao").disabled = true;
-    document.getElementById("dataAplicacao").innerHTML = '<option value="">Selecione primeiro a unidade</option>';
+    if (unidadesDisponiveis.length === 0) {
+      selectUnidade.innerHTML = '<option value="">Todas as unidades já responderam</option>';
+      selectUnidade.disabled = true;
+      mostrarMensagem("Todas as unidades já realizaram o agendamento.", "ok");
+    }
 
   } catch (erro) {
     mostrarMensagem("Erro ao carregar os dados. Confira o link do Apps Script.", "erro");
   }
 }
 
-function atualizarUnidade() {
+function aoSelecionarUnidade() {
   limparMensagem();
-  limparFormularioAbaixoDaUnidade();
 
   const unidade = document.getElementById("unidade").value;
 
-  if (!unidade) {
-    return;
-  }
-
-  mostrarResumoUnidade(unidade);
-
-  if (dados.respondidas.includes(unidade)) {
-    mostrarMensagem("Esta unidade já realizou o agendamento. O registro está exibido abaixo.", "info");
-    document.getElementById("dataAplicacao").disabled = true;
-    return;
-  }
-
-  const selectData = document.getElementById("dataAplicacao");
-  selectData.disabled = false;
-  selectData.innerHTML = '<option value="">Selecione o dia da aplicação</option>';
-
-  dados.datas.forEach(d => {
-    const opt = document.createElement("option");
-    opt.value = d.data_aplicacao;
-    opt.textContent = `${d.data_aplicacao} - ${d.dia_aplicacao}`;
-    selectData.appendChild(opt);
-  });
-}
-
-function limparFormularioAbaixoDaUnidade() {
-  document.getElementById("dataAplicacao").innerHTML = '<option value="">Selecione primeiro a unidade</option>';
-  document.getElementById("dataAplicacao").disabled = true;
-
-  document.getElementById("blocoSalas").style.display = "none";
-  document.getElementById("listaSalas").innerHTML = "";
+  const selectDiaAplicacao = document.getElementById("diaAplicacao");
+  const btn = document.getElementById("btnEnviar");
 
   document.getElementById("blocoAplicador").style.display = "none";
-  document.getElementById("horarioAplicador").value = "";
-
+  document.getElementById("blocoSalas").style.display = "none";
   document.getElementById("blocoRepescagem").style.display = "none";
-  document.getElementById("inicioRepescagem").value = "";
-  document.getElementById("fimRepescagem").value = "";
 
-  document.getElementById("btnEnviar").disabled = true;
-}
+  document.getElementById("listaSalas").innerHTML = "";
+  btn.disabled = true;
 
-function atualizarData() {
-  limparMensagem();
-
-  const unidade = document.getElementById("unidade").value;
-  const dataAplicacao = document.getElementById("dataAplicacao").value;
-
-  if (!unidade || !dataAplicacao) {
-    document.getElementById("blocoSalas").style.display = "none";
-    document.getElementById("blocoAplicador").style.display = "none";
-    document.getElementById("blocoRepescagem").style.display = "none";
-    document.getElementById("btnEnviar").disabled = true;
+  if (!unidade) {
+    selectDiaAplicacao.innerHTML = '<option value="">Selecione primeiro a unidade</option>';
+    selectDiaAplicacao.disabled = true;
     return;
   }
 
-  const dataObj = dados.datas.find(d => d.data_aplicacao === dataAplicacao);
+  selectDiaAplicacao.disabled = false;
+  selectDiaAplicacao.innerHTML = '<option value="">Selecione o dia da aplicação</option>';
 
-  const salasUnidade = dados.salas
-    .filter(s => s.unidade === unidade)
-    .map(s => s.sala)
-    .sort();
-
-  const lista = document.getElementById("listaSalas");
-  lista.innerHTML = "";
-
-  salasUnidade.forEach(sala => {
-    const div = document.createElement("div");
-    div.className = "linha-sala";
-    div.innerHTML = `
-      <div class="sala-nome">${sala}</div>
-      <div>
-        <label>Início</label>
-        <input type="time" class="inicioSala" data-sala="${sala}">
-      </div>
-      <div>
-        <label>Fim</label>
-        <input type="time" class="fimSala" data-sala="${sala}">
-      </div>
-    `;
-    lista.appendChild(div);
+  dados.diasAplicacao.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = JSON.stringify(d);
+    opt.textContent = `${d.data} - ${d.dia}`;
+    selectDiaAplicacao.appendChild(opt);
   });
 
-  document.getElementById("blocoSalas").style.display = "block";
+  carregarDiasRepescagem();
+}
 
-  document.getElementById("textoAplicador").textContent =
-    `O aplicador deverá ser agendado para ${dataObj.data_aplicador} - ${dataObj.dia_aplicador}, dia anterior à aplicação.`;
+function carregarDiasRepescagem() {
+  const select = document.getElementById("diaRepescagem");
 
-  document.getElementById("textoRepescagem").textContent =
-    `A repescagem ocorrerá em ${dataObj.data_repescagem} - ${dataObj.dia_repescagem}, dia seguinte à aplicação.`;
+  select.innerHTML = '<option value="">Selecione o dia da repescagem</option>';
+
+  dados.diasRepescagem.forEach(d => {
+    const opt = document.createElement("option");
+    opt.value = JSON.stringify(d);
+    opt.textContent = `${d.data} - ${d.dia}`;
+    select.appendChild(opt);
+  });
+}
+
+function aoSelecionarDiaAplicacao() {
+  limparMensagem();
+
+  const unidade = document.getElementById("unidade").value;
+  const valorDia = document.getElementById("diaAplicacao").value;
+
+  const btn = document.getElementById("btnEnviar");
+  btn.disabled = true;
+
+  document.getElementById("listaSalas").innerHTML = "";
+
+  if (!unidade || !valorDia) {
+    document.getElementById("blocoAplicador").style.display = "none";
+    document.getElementById("blocoSalas").style.display = "none";
+    document.getElementById("blocoRepescagem").style.display = "none";
+    return;
+  }
+
+  const diaObj = JSON.parse(valorDia);
+  const aplicador = diaAnterior(diaObj.data);
+
+  const infoAplicador = document.getElementById("dataAplicadorInfo");
+  infoAplicador.textContent = `Data do agendamento do aplicador: ${aplicador.data} - ${aplicador.dia}`;
+  infoAplicador.dataset.data = aplicador.data;
+  infoAplicador.dataset.dia = aplicador.dia;
+  infoAplicador.style.display = "block";
 
   document.getElementById("blocoAplicador").style.display = "block";
+  document.getElementById("blocoSalas").style.display = "block";
   document.getElementById("blocoRepescagem").style.display = "block";
 
-  document.querySelectorAll("input").forEach(input => {
-    input.addEventListener("input", validarFormulario);
-  });
-
+  renderizarSalas(unidade);
   validarFormulario();
 }
 
-function obterSalasPreenchidas() {
-  const linhas = document.querySelectorAll(".linha-sala");
-  let salas = [];
+function renderizarSalas(unidade) {
+  const lista = document.getElementById("listaSalas");
 
-  linhas.forEach(linha => {
-    const inicio = linha.querySelector(".inicioSala").value;
-    const fim = linha.querySelector(".fimSala").value;
-    const sala = linha.querySelector(".inicioSala").dataset.sala;
+  const salasUnidade = dados.salas
+    .filter(s => normalizar(s.unidade) === normalizar(unidade))
+    .sort((a, b) => a.sala.localeCompare(b.sala));
 
-    salas.push({
-      sala,
-      inicio,
-      fim
-    });
+  if (salasUnidade.length === 0) {
+    lista.innerHTML = "<p>Nenhuma sala encontrada para esta unidade.</p>";
+    return;
+  }
+
+  lista.innerHTML = "";
+
+  salasUnidade.forEach((s, index) => {
+    const div = document.createElement("div");
+    div.className = "sala-card";
+
+    div.innerHTML = `
+      <strong>${s.sala}</strong>
+
+      <div class="linha-horarios">
+        <div>
+          <label>Início</label>
+          <input type="time" class="inicioSala" data-sala="${s.sala}">
+        </div>
+
+        <div>
+          <label>Fim</label>
+          <input type="time" class="fimSala" data-sala="${s.sala}">
+        </div>
+      </div>
+    `;
+
+    lista.appendChild(div);
   });
 
-  return salas;
+  document.querySelectorAll(".inicioSala, .fimSala").forEach(input => {
+    input.addEventListener("change", validarFormulario);
+  });
 }
 
 function validarFormulario() {
   const unidade = document.getElementById("unidade").value;
-  const dataAplicacao = document.getElementById("dataAplicacao").value;
+  const diaAplicacao = document.getElementById("diaAplicacao").value;
   const horarioAplicador = document.getElementById("horarioAplicador").value;
-  const inicioRep = document.getElementById("inicioRepescagem").value;
-  const fimRep = document.getElementById("fimRepescagem").value;
+  const diaRepescagem = document.getElementById("diaRepescagem").value;
+  const inicioRepescagem = document.getElementById("inicioRepescagem").value;
+  const fimRepescagem = document.getElementById("fimRepescagem").value;
 
-  if (!unidade || !dataAplicacao || !horarioAplicador || !inicioRep || !fimRep) {
-    document.getElementById("btnEnviar").disabled = true;
-    return;
+  let valido = true;
+
+  if (!unidade || !diaAplicacao || !horarioAplicador || !diaRepescagem || !inicioRepescagem || !fimRepescagem) {
+    valido = false;
   }
 
-  if (!duracaoTresHoras(inicioRep, fimRep)) {
-    document.getElementById("btnEnviar").disabled = true;
-    return;
+  const inicios = document.querySelectorAll(".inicioSala");
+  const fins = document.querySelectorAll(".fimSala");
+
+  if (inicios.length === 0 || fins.length === 0) {
+    valido = false;
   }
 
-  const salas = obterSalasPreenchidas();
-
-  for (const s of salas) {
-    if (!s.inicio || !s.fim || !duracaoTresHoras(s.inicio, s.fim)) {
-      document.getElementById("btnEnviar").disabled = true;
-      return;
+  inicios.forEach((input, i) => {
+    if (!input.value || !fins[i].value) {
+      valido = false;
     }
-  }
+  });
 
-  document.getElementById("btnEnviar").disabled = false;
-}
-
-function mostrarResumoUnidade(unidade) {
-  const bloco = document.getElementById("resumoUnidade");
-  const conteudo = document.getElementById("resumoConteudo");
-
-  const ag = dados.agendamentos_unidade.find(a => a.unidade === unidade);
-
-  if (!ag) {
-    bloco.style.display = "none";
-    conteudo.innerHTML = "";
-    return;
-  }
-
-  const salas = dados.agendamentos_salas
-    .filter(s => s.unidade === unidade)
-    .sort((a, b) => a.sala.localeCompare(b.sala));
-
-  const salasHtml = salas.map(s => `
-    <div class="resumo-card">
-      <strong>${s.sala}</strong><br>
-      Aplicação: ${s.data_aplicacao} - ${s.dia_aplicacao}<br>
-      Horário: ${s.inicio_aplicacao} às ${s.fim_aplicacao}
-    </div>
-  `).join("");
-
-  conteudo.innerHTML = `
-    <div class="resumo-card">
-      <strong>Dia da aplicação:</strong> ${ag.data_aplicacao} - ${ag.dia_aplicacao}<br>
-      <strong>Aplicador:</strong> ${ag.data_aplicador} - ${ag.dia_aplicador}, às ${ag.horario_aplicador}<br>
-      <strong>Repescagem:</strong> ${ag.data_repescagem} - ${ag.dia_repescagem}, das ${ag.inicio_repescagem} às ${ag.fim_repescagem}
-    </div>
-    <h3>Salas</h3>
-    ${salasHtml}
-  `;
-
-  bloco.style.display = "block";
+  document.getElementById("btnEnviar").disabled = !valido;
 }
 
 async function enviar() {
   limparMensagem();
 
   const unidade = document.getElementById("unidade").value;
-  const dataAplicacao = document.getElementById("dataAplicacao").value;
-  const horarioAplicador = document.getElementById("horarioAplicador").value;
-  const inicioRep = document.getElementById("inicioRepescagem").value;
-  const fimRep = document.getElementById("fimRepescagem").value;
-  const salas = obterSalasPreenchidas();
+  const diaAplicacaoObj = JSON.parse(document.getElementById("diaAplicacao").value);
 
-  if (!duracaoTresHoras(inicioRep, fimRep)) {
-    mostrarMensagem("O período da repescagem precisa ter exatamente 3 horas.", "erro");
+  const dataAplicador = document.getElementById("dataAplicadorInfo").dataset.data;
+  const diaAplicador = document.getElementById("dataAplicadorInfo").dataset.dia;
+  const horarioAplicador = document.getElementById("horarioAplicador").value;
+
+  const diaRepescagemObj = JSON.parse(document.getElementById("diaRepescagem").value);
+  const inicioRepescagem = document.getElementById("inicioRepescagem").value;
+  const fimRepescagem = document.getElementById("fimRepescagem").value;
+
+  if (!duracaoTresHoras(inicioRepescagem, fimRepescagem)) {
+    mostrarMensagem("A repescagem deve ter exatamente 3 horas de duração.", "erro");
     return;
   }
 
-  for (const s of salas) {
-    if (!duracaoTresHoras(s.inicio, s.fim)) {
-      mostrarMensagem(`A sala ${s.sala} precisa ter exatamente 3 horas de aplicação.`, "erro");
+  const inicios = document.querySelectorAll(".inicioSala");
+  const fins = document.querySelectorAll(".fimSala");
+
+  let salasJson = [];
+
+  for (let i = 0; i < inicios.length; i++) {
+    const sala = inicios[i].dataset.sala;
+    const inicio = inicios[i].value;
+    const fim = fins[i].value;
+
+    if (!duracaoTresHoras(inicio, fim)) {
+      mostrarMensagem(`A aplicação da sala "${sala}" deve ter exatamente 3 horas de duração.`, "erro");
       return;
     }
+
+    salasJson.push({
+      sala: sala,
+      inicio: inicio,
+      fim: fim
+    });
   }
 
   const btn = document.getElementById("btnEnviar");
@@ -509,11 +536,16 @@ async function enviar() {
     const url = API
       + "?acao=salvar"
       + "&unidade=" + encodeURIComponent(unidade)
-      + "&data_aplicacao=" + encodeURIComponent(dataAplicacao)
-      + "&horario_aplicador=" + encodeURIComponent(horarioAplicador)
-      + "&inicio_repescagem=" + encodeURIComponent(inicioRep)
-      + "&fim_repescagem=" + encodeURIComponent(fimRep)
-      + "&salas=" + encodeURIComponent(JSON.stringify(salas));
+      + "&dataAplicacao=" + encodeURIComponent(diaAplicacaoObj.data)
+      + "&diaAplicacao=" + encodeURIComponent(diaAplicacaoObj.dia)
+      + "&dataAplicador=" + encodeURIComponent(dataAplicador)
+      + "&diaAplicador=" + encodeURIComponent(diaAplicador)
+      + "&horarioAplicador=" + encodeURIComponent(horarioAplicador)
+      + "&dataRepescagem=" + encodeURIComponent(diaRepescagemObj.data)
+      + "&diaRepescagem=" + encodeURIComponent(diaRepescagemObj.dia)
+      + "&inicioRepescagem=" + encodeURIComponent(inicioRepescagem)
+      + "&fimRepescagem=" + encodeURIComponent(fimRepescagem)
+      + "&salasJson=" + encodeURIComponent(JSON.stringify(salasJson));
 
     const res = await fetch(url);
     const txt = await res.text();
@@ -521,40 +553,44 @@ async function enviar() {
     if (txt === "OK") {
       mostrarMensagem("Agendamento realizado com sucesso!", "ok");
       await carregar();
-      document.getElementById("unidade").value = unidade;
-      atualizarUnidade();
+
+      document.getElementById("blocoAplicador").style.display = "none";
+      document.getElementById("blocoSalas").style.display = "none";
+      document.getElementById("blocoRepescagem").style.display = "none";
+      document.getElementById("diaAplicacao").disabled = true;
+      document.getElementById("diaAplicacao").innerHTML = '<option value="">Selecione primeiro a unidade</option>';
+
     } else if (txt === "UNIDADE_JA_RESPONDEU") {
-      mostrarMensagem("Esta unidade já realizou o agendamento.", "erro");
+      mostrarMensagem("Essa unidade já realizou o agendamento.", "erro");
       await carregar();
-      document.getElementById("unidade").value = unidade;
-      atualizarUnidade();
-    } else if (txt === "SALA_DURACAO_INVALIDA") {
-      mostrarMensagem("Uma ou mais salas não estão com duração exata de 3 horas.", "erro");
-      btn.disabled = false;
+
     } else if (txt === "REPESCAGEM_DURACAO_INVALIDA") {
-      mostrarMensagem("A repescagem precisa ter duração exata de 3 horas.", "erro");
-      btn.disabled = false;
-    } else if (txt === "FALTAM_SALAS") {
-      mostrarMensagem("Preencha os horários de todas as salas da unidade.", "erro");
-      btn.disabled = false;
+      mostrarMensagem("A repescagem deve ter exatamente 3 horas de duração.", "erro");
+
+    } else if (txt === "SALA_DURACAO_INVALIDA") {
+      mostrarMensagem("Todas as salas devem ter exatamente 3 horas de aplicação.", "erro");
+
+    } else if (txt === "SALAS_INCOMPLETAS") {
+      mostrarMensagem("Preencha início e fim para todas as salas.", "erro");
+
     } else {
-      mostrarMensagem("Não foi possível registrar. Código: " + txt, "erro");
-      btn.disabled = false;
+      mostrarMensagem("Não foi possível registrar. Tente novamente.", "erro");
     }
 
   } catch (erro) {
     mostrarMensagem("Erro ao enviar. Verifique sua conexão ou o Apps Script.", "erro");
-    btn.disabled = false;
   }
 
   btn.textContent = "Confirmar agendamento";
+  validarFormulario();
 }
 
-document.getElementById("unidade").addEventListener("change", atualizarUnidade);
-document.getElementById("dataAplicacao").addEventListener("change", atualizarData);
-document.getElementById("horarioAplicador").addEventListener("input", validarFormulario);
-document.getElementById("inicioRepescagem").addEventListener("input", validarFormulario);
-document.getElementById("fimRepescagem").addEventListener("input", validarFormulario);
+document.getElementById("unidade").addEventListener("change", aoSelecionarUnidade);
+document.getElementById("diaAplicacao").addEventListener("change", aoSelecionarDiaAplicacao);
+document.getElementById("horarioAplicador").addEventListener("change", validarFormulario);
+document.getElementById("diaRepescagem").addEventListener("change", validarFormulario);
+document.getElementById("inicioRepescagem").addEventListener("change", validarFormulario);
+document.getElementById("fimRepescagem").addEventListener("change", validarFormulario);
 
 carregar();
 </script>
